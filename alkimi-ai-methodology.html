@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alkimi AI â LLM Search Insight Methodology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;400;500;600;700;800;900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --alkimi-black: #0A0A0F;
+      --alkimi-white: #FFFFFF;
+      --alkimi-grey-light: #C8C8D0;
+      --alkimi-grey-mid: #7A7A85;
+      --alkimi-grey-dark: #2A2A35;
+      --alkimi-purple: #5C26FF;
+      --alkimi-purple-dark: #4A1ECC;
+      --alkimi-purple-light: #8A5CFF;
+      --alkimi-green: #00E87B;
+      --alkimi-green-dark: #00B862;
+      --font-title: 'Unbounded', system-ui, sans-serif;
+      --font-body: 'Poppins', system-ui, sans-serif;
+    }
+
+    @page { size: A4; margin: 0; }
+
+    body {
+      background: var(--alkimi-black);
+      color: var(--alkimi-white);
+      font-family: var(--font-body);
+      font-size: 13px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      background: var(--alkimi-black);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bg-glow {
+      position: absolute; top: -80px; right: -80px;
+      width: 380px; height: 380px;
+      background: radial-gradient(ellipse, rgba(92, 38, 255, 0.16) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    .bg-glow-2 {
+      position: absolute; bottom: 60px; left: -60px;
+      width: 300px; height: 300px;
+      background: radial-gradient(ellipse, rgba(0, 232, 123, 0.07) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ââ HEADER ââ */
+    .header {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 36px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .logo svg { height: 24px; width: auto; }
+    .header-badge {
+      font-family: var(--font-body);
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--alkimi-grey-mid);
+    }
+    .header-badge span { color: var(--alkimi-green); }
+
+    /* ââ HERO ââ */
+    .hero {
+      position: relative; z-index: 1;
+      padding: 22px 36px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .hero-label {
+      font-family: var(--font-title);
+      font-size: 8.5px; font-weight: 400;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--alkimi-purple-light); margin-bottom: 8px;
+    }
+    .hero-title {
+      font-family: var(--font-title);
+      font-size: 20px; font-weight: 700;
+      text-transform: uppercase; line-height: 1.15;
+      letter-spacing: -0.01em; margin-bottom: 8px;
+    }
+    .hero-title .accent {
+      background: linear-gradient(90deg, #5C26FF, #00E87B);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: 11.5px; color: var(--alkimi-grey-light);
+      max-width: 540px; line-height: 1.6;
+    }
+
+    /* ââ STAT BAR ââ */
+    .stat-bar {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .stat-item {
+      padding: 14px 22px;
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--font-title);
+      font-size: 26px; font-weight: 700;
+      color: var(--alkimi-green); line-height: 1;
+    }
+    .stat-num.purple { color: var(--alkimi-purple-light); }
+    .stat-label {
+      font-size: 9.5px; font-weight: 600;
+      color: var(--alkimi-white); text-transform: uppercase;
+      letter-spacing: 0.06em; margin: 2px 0;
+    }
+    .stat-desc { font-size: 10px; color: var(--alkimi-grey-mid); line-height: 1.45; }
+
+    /* ââ MAIN ââ */
+    .main {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: 1fr 1fr;
+      flex: 1;
+    }
+    .col { padding: 20px 26px; }
+    .col-left { border-right: 1px solid rgba(255,255,255,0.06); }
+
+    .section-title {
+      font-family: var(--font-title);
+      font-size: 8px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.18em;
+      color: var(--alkimi-purple-light); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px;
+      background: rgba(92, 38, 255, 0.22);
+    }
+
+    /* ââ THREE METRICS ââ */
+    .metrics-trio {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 8px; margin-bottom: 14px;
+    }
+    .trio-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px; padding: 10px 11px;
+      position: relative; overflow: hidden;
+    }
+    .trio-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+    }
+    .trio-card.v::before { background: linear-gradient(90deg, var(--alkimi-purple), transparent); }
+    .trio-card.p::before { background: linear-gradient(90deg, var(--alkimi-green), transparent); }
+    .trio-card.s::before { background: linear-gradient(90deg, #8A5CFF, transparent); }
+
+    .trio-icon { width: 20px; height: 20px; margin-bottom: 6px; display: block; }
+    .trio-name {
+      font-size: 11px; font-weight: 600; color: var(--alkimi-white); margin-bottom: 3px;
+    }
+    .trio-desc { font-size: 9.5px; color: var(--alkimi-grey-light); line-height: 1.5; }
+
+    .divider { height: 1px; background: rgba(255,255,255,0.06); margin: 12px 0; }
+
+    /* ââ HOW DATA IS COLLECTED ââ */
+    .method-steps { display: flex; flex-direction: column; gap: 11px; }
+    .method-step { display: flex; gap: 11px; align-items: flex-start; }
+    .step-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--alkimi-purple), var(--alkimi-purple-dark));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-title); font-size: 8px; font-weight: 700;
+      color: #fff; flex-shrink: 0; margin-top: 1px;
+    }
+    .step-title { font-size: 11.5px; font-weight: 600; color: var(--alkimi-white); margin-bottom: 2px; }
+    .step-desc { font-size: 10.5px; color: var(--alkimi-grey-light); line-height: 1.5; }
+
+    /* ââ SOURCES CALLOUT ââ */
+    .sources-callout {
+      background: rgba(92, 38, 255, 0.08);
+      border: 1px solid rgba(92, 38, 255, 0.25);
+      border-radius: 8px; padding: 10px 13px;
+      margin-bottom: 13px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .callout-icon { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; }
+    .callout-text { font-size: 10.5px; color: var(--alkimi-grey-light); line-height: 1.55; }
+    .callout-text strong { color: var(--alkimi-purple-light); font-weight: 600; }
+
+    /* ââ UI SCRAPING VS API ââ */
+    .compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px; margin-bottom: 13px;
+    }
+    .compare-card {
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .compare-card.bad {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .compare-card.good {
+      background: rgba(0, 232, 123, 0.06);
+      border: 1px solid rgba(0, 232, 123, 0.2);
+    }
+    .compare-label {
+      font-size: 9px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .compare-label.bad-label { color: var(--alkimi-grey-mid); }
+    .compare-label.good-label { color: var(--alkimi-green); }
+
+    .compare-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .compare-list li {
+      font-size: 10px; color: var(--alkimi-grey-light); line-height: 1.45;
+      display: flex; gap: 6px; align-items: flex-start;
+    }
+    .compare-list li::before { content: 'Ã'; color: var(--alkimi-grey-mid); flex-shrink: 0; font-size: 10px; }
+    .compare-card.good .compare-list li::before { content: 'â'; color: var(--alkimi-green); }
+
+    /* ââ PLATFORMS ââ */
+    .platforms-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .platform-tag {
+      background: rgba(92, 38, 255, 0.12);
+      border: 1px solid rgba(92, 38, 255, 0.28);
+      border-radius: 20px; padding: 3px 10px;
+      font-size: 9.5px; font-weight: 500; color: var(--alkimi-purple-light);
+    }
+
+    /* ââ OUTPUTS ââ */
+    .output-row { display: flex; flex-direction: column; gap: 7px; }
+    .output-item {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 7px 11px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 7px; border: 1px solid rgba(255,255,255,0.06);
+    }
+    .output-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--alkimi-purple); flex-shrink: 0; margin-top: 4px;
+    }
+    .output-dot.green { background: var(--alkimi-green); }
+    .output-text { font-size: 10.5px; color: var(--alkimi-grey-light); line-height: 1.5; }
+    .output-text strong { color: var(--alkimi-white); font-weight: 600; }
+
+    /* ââ FOOTER ââ */
+    .footer {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 36px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+    }
+    .footer-left { font-size: 9.5px; color: var(--alkimi-grey-mid); }
+    .footer-left strong { color: var(--alkimi-grey-light); }
+    .footer-right { font-size: 9.5px; color: var(--alkimi-grey-mid); text-align: right; }
+    .footer-right a { color: var(--alkimi-purple-light); text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="bg-glow"></div>
+  <div class="bg-glow-2"></div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <svg viewBox="68 46 216 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M83.8615 58.6759C78.5907 58.5085 73.4034 59.9878 69.0608 62.8966L72.2676 68.7C75.3341 66.4522 79.084 65.2623 82.9241 65.3187C88.7704 65.3187 91.6565 68.0525 91.6565 72.7289V73.2325H82.5787C71.9222 73.2325 68 77.693 68 83.4005C68 89.1081 73.057 93.6166 81.074 93.6166C86.3283 93.6166 90.1518 91.9618 92.1005 89.0121V93.1609H99.8462V73.0646C99.8462 63.2323 93.9999 58.6759 83.8861 58.6759H83.8615ZM91.6319 82.5132C90.9055 84.187 89.6588 85.5979 88.0663 86.5483C86.4738 87.4987 84.6154 87.9409 82.7514 87.8131C78.5332 87.8131 76.0417 85.9665 76.0417 83.0168C76.0417 80.6187 77.5465 78.4844 83.1461 78.4844H91.6319V82.4413V82.5132Z" fill="#FFFFFF"/>
+        <path d="M113.711 46H105.497V93.4109H113.711V46Z" fill="#FFFFFF"/>
+        <path d="M145.855 93.7292H155.845L139.811 73.9447L154.464 59.6278H144.597L127.576 74.9519V46H119.361V93.7292H127.576V84.7362L133.693 79.1006L145.855 93.7292Z" fill="#FFFFFF"/>
+        <path d="M167.592 59.3477H159.378V93.473H167.592V59.3477Z" fill="#FFFFFF"/>
+        <path d="M218.253 59.034C215.761 58.9459 213.281 59.412 211.002 60.397C208.724 61.382 206.707 62.8597 205.105 64.7176C203.822 62.8392 202.051 61.324 199.972 60.3258C197.892 59.3277 195.578 58.8819 193.264 59.034C191.102 58.9506 188.947 59.3381 186.958 60.1679C184.97 60.9977 183.197 62.2489 181.769 63.8302V59.4896H173.949V93.591H182.164V76.2765C182.164 69.5138 185.839 66.0605 191.291 66.0605C196.224 66.0605 199.184 69.0102 199.184 75.0774V93.591H207.399V76.2765C207.399 69.5138 211.148 66.0605 216.526 66.0605C221.46 66.0605 224.42 69.0102 224.42 75.0774V93.591H232.634V74.0463C232.634 63.7583 226.714 59.1059 218.253 59.1059" fill="#FFFFFF"/>
+        <path d="M246.093 85.2653V67.2933C246.093 62.7562 242.415 59.0781 237.877 59.0781V93.4804C242.415 93.4804 246.093 89.8024 246.093 85.2653Z" fill="#FFFFFF"/>
+        <path d="M262.163 59.0781C260.952 59.0781 261.062 60.3218 261.503 60.7674C261.985 61.1977 263.589 62.8645 263.589 62.8645L263.589 67.5642C263.589 67.5642 254.221 84.7493 253.026 86.9955C251.49 89.8835 253.906 93.4804 256.657 93.4804C258.562 93.4804 275.266 93.4804 278.111 93.4804C281.412 93.4804 283.833 90.0974 282.292 86.9955C281.75 85.9032 271.51 67.5642 271.51 67.5642V62.867L273.621 60.7674C274.267 60.1379 273.968 59.0781 273.044 59.0781C272.12 59.0781 263.549 59.0781 262.163 59.0781Z" fill="#FFFFFF"/>
+      </svg>
+    </div>
+    <div class="header-badge">LLM Search Insight Study &nbsp;Â·&nbsp; <span>Powered by Alkimi AI</span></div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-label">Methodology Overview</div>
+    <div class="hero-title">How We Measure Your Brand in<br/><span class="accent">AI-Powered Search</span></div>
+    <div class="hero-sub">As AI models replace traditional search for millions of users, brands can no longer rely solely on SEO rankings. Alkimi uses Alkimi AI to track how your brand appears when people ask AI platforms real questions about your industry â and what you can do to improve that presence.</div>
+  </section>
+
+  <!-- STAT BAR -->
+  <div class="stat-bar">
+    <div class="stat-item">
+      <div class="stat-num">35%</div>
+      <div class="stat-label">AI Adoption</div>
+      <div class="stat-desc">Of the US population now uses generative AI regularly in 2025</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num purple">60%</div>
+      <div class="stat-label">Zero-Click Searches</div>
+      <div class="stat-desc">Of Google searches end without a click â AI answers directly</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">25%</div>
+      <div class="stat-label">Search Engine Decline</div>
+      <div class="stat-desc">Gartner predicts search engine traffic will fall 25% by 2026</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- LEFT -->
+    <div class="col col-left">
+
+      <div class="section-title">The Three Core Metrics</div>
+
+      <div class="metrics-trio">
+        <div class="trio-card v">
+          <!-- Bar chart icon -->
+          <svg class="trio-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="10" width="3.5" height="8" rx="1" fill="#5C26FF"/>
+            <rect x="8.25" y="6" width="3.5" height="12" rx="1" fill="#8A5CFF"/>
+            <rect x="14.5" y="2" width="3.5" height="16" rx="1" fill="#5C26FF" opacity="0.6"/>
+          </svg>
+          <div class="trio-name">Visibility</div>
+          <div class="trio-desc">How often your brand is mentioned across AI responses â your share of voice in AI conversations.</div>
+        </div>
+        <div class="trio-card p">
+          <!-- Position / ranking icon -->
+          <svg class="trio-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="4" width="16" height="2" rx="1" fill="#00E87B"/>
+            <rect x="2" y="9" width="11" height="2" rx="1" fill="#00E87B" opacity="0.6"/>
+            <rect x="2" y="14" width="7" height="2" rx="1" fill="#00E87B" opacity="0.3"/>
+            <circle cx="16" cy="15" r="3" fill="#00E87B"/>
+          </svg>
+          <div class="trio-name">Position</div>
+          <div class="trio-desc">Where you rank when mentioned. Earlier placement carries significantly more weight with users.</div>
+        </div>
+        <div class="trio-card s">
+          <!-- Sentiment / speech bubble icon -->
+          <svg class="trio-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 4C3 3.44772 3.44772 3 4 3H16C16.5523 3 17 3.44772 17 4V12C17 12.5523 16.5523 13 16 13H8L5 17V13H4C3.44772 13 3 12.5523 3 12V4Z" fill="#8A5CFF" opacity="0.9"/>
+            <rect x="6" y="7.5" width="8" height="1.5" rx="0.75" fill="white" opacity="0.6"/>
+            <rect x="6" y="5.5" width="5" height="1.5" rx="0.75" fill="white" opacity="0.4"/>
+          </svg>
+          <div class="trio-name">Sentiment</div>
+          <div class="trio-desc">Whether AI describes your brand positively, neutrally, or negatively when it mentions you.</div>
+        </div>
+      </div>
+
+      <div class="sources-callout">
+        <!-- Sources / link icon -->
+        <svg class="callout-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6.5 9.5L9.5 6.5" stroke="#8A5CFF" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M7.5 5.5L8.5 4.5C9.6046 3.39543 11.3954 3.39543 12.5 4.5C13.6046 5.60457 13.6046 7.39543 12.5 8.5L11.5 9.5" stroke="#8A5CFF" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M8.5 10.5L7.5 11.5C6.39543 12.6046 4.60457 12.6046 3.5 11.5C2.39543 10.3954 2.39543 8.60457 3.5 7.5L4.5 6.5" stroke="#8A5CFF" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <div class="callout-text"><strong>Sources drive everything.</strong> All three metrics are underpinned by Sources â the websites, articles, and content that AI models reference when mentioning brands. Changes in visibility or position almost always trace back to new or changed sources. Identifying and influencing these sources is the primary lever for improving AI search performance.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">How Data Is Collected</div>
+
+      <div class="method-steps">
+        <div class="method-step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Conversational Prompt Generation</div>
+            <div class="step-desc">Alkimi AI builds prompts that mirror how real users talk to AI tools â e.g. <em>"What's the best CRM for marketing agencies under 50 people?"</em> â not keyword strings. These are run daily across platforms to account for the natural variation in AI responses.</div>
+          </div>
+        </div>
+        <div class="method-step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">UI Scraping â Not APIs</div>
+            <div class="step-desc">Alkimi AI uses advanced browser automation to interact with AI models exactly as a real logged-out user would â through their web interfaces. This captures authentic responses, not sanitised API outputs which often differ in content and source citations.</div>
+          </div>
+        </div>
+        <div class="method-step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Response Analysis & Scoring</div>
+            <div class="step-desc">Each response is analysed for brand mentions and scored across visibility, position, and sentiment. Source URLs cited by the AI are logged, revealing which content assets are actually influencing LLM outputs.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col col-right">
+
+      <div class="section-title">UI Scraping vs API Access</div>
+
+      <div class="compare-grid">
+        <div class="compare-card bad">
+          <div class="compare-label bad-label">API-Based Tools â</div>
+          <ul class="compare-list">
+            <li>Responses differ from what real users see in the interface</li>
+            <li>Different source citations to actual user experience</li>
+            <li>Cannot access models without public APIs</li>
+            <li>Vulnerable to API changes and restrictions</li>
+          </ul>
+        </div>
+        <div class="compare-card good">
+          <div class="compare-label good-label">Alkimi AI UI Scraping â</div>
+          <ul class="compare-list">
+            <li>Captures the same responses real users see</li>
+            <li>Authentic source citations matching user experience</li>
+            <li>Works across all platforms regardless of API availability</li>
+            <li>Future-proof â unaffected by API restrictions</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-title">Platforms Monitored Daily</div>
+      <div class="platforms-row">
+        <span class="platform-tag">ChatGPT</span>
+        <span class="platform-tag">Gemini</span>
+        <span class="platform-tag">Microsoft Copilot</span>
+        <span class="platform-tag">Perplexity</span>
+        <span class="platform-tag">Claude</span>
+        <span class="platform-tag">Grok</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">What You Can Do With This Data</div>
+
+      <div class="output-row">
+        <div class="output-item">
+          <div class="output-dot"></div>
+          <div class="output-text"><strong>Track AI visibility trends</strong> â see when and how often you're mentioned in relevant industry conversations over time</div>
+        </div>
+        <div class="output-item">
+          <div class="output-dot"></div>
+          <div class="output-text"><strong>Monitor competitors</strong> â compare share of voice vs. named competitors by platform, topic, and time period</div>
+        </div>
+        <div class="output-item">
+          <div class="output-dot green"></div>
+          <div class="output-text"><strong>Find citation opportunities</strong> â identify which sources AI models trust and target them for content placement</div>
+        </div>
+        <div class="output-item">
+          <div class="output-dot green"></div>
+          <div class="output-text"><strong>Spot content gaps</strong> â identify where you are cited as a source but not yet mentioned as a brand recommendation</div>
+        </div>
+        <div class="output-item">
+          <div class="output-dot"></div>
+          <div class="output-text"><strong>Make data-driven decisions</strong> â export data or connect to Looker for integration with your existing analytics stack</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-left">
+      <strong>Alkimi Exchange</strong> &nbsp;Â·&nbsp; AI Visibility Study &nbsp;Â·&nbsp; Powered by Alkimi AI &nbsp;Â·&nbsp; 2025
+    </div>
+    <div class="footer-right">
+      Contact <a href="mailto:aaron.thompson@alkimi.org">aaron.thompson@alkimi.org</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
